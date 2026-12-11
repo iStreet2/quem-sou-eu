@@ -94,12 +94,28 @@
   .nick { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag-you { font-size: 11px; font-weight: 800; color: #10122b; background: var(--warn); padding: 2px 8px; border-radius: 999px; }
 
-  textarea { width: 100%; min-height: 92px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.5; color: var(--text); background: #0e1130; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
-  textarea:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(176,107,255,.2); }
-  textarea::placeholder { color: #6b70a8; }
-
-  .edited-note { font-size: 12px; color: var(--accent); min-height: 15px; font-weight: 600; opacity: 0; transition: opacity .2s; }
-  .edited-note.show { opacity: 1; }
+  /* sugestões + votação */
+  .sug-form { display: flex; gap: 8px; }
+  .sug-form input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 12px; color: var(--text); background: #0e1130; border: 1px solid var(--line); border-radius: 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  .sug-form input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(176,107,255,.2); }
+  .sug-form input::placeholder { color: #6b70a8; }
+  .sug-form button { padding: 10px 14px; font-size: 14px; flex: none; }
+  .sug-list { display: flex; flex-direction: column; gap: 7px; }
+  .sug-empty { font-size: 13px; color: var(--muted); font-style: italic; text-align: center; padding: 6px 0; }
+  .sug { display: flex; align-items: center; gap: 8px; background: #0e1130; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; transition: border-color .2s, background .2s; animation: pop .2s ease; }
+  .sug.lead { border-color: var(--warn); background: rgba(255,207,92,.07); }
+  .sug.win { border-color: var(--good); background: rgba(70,224,168,.1); }
+  .sug .s-body { flex: 1; min-width: 0; }
+  .sug .s-text { font-weight: 700; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+  .sug .s-by { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .sug .s-del { background: transparent; box-shadow: none; color: var(--muted); padding: 4px 6px; font-size: 13px; border-radius: 8px; }
+  .sug .s-del:hover { color: var(--danger); filter: none; }
+  .vote-btn { flex: none; min-width: 58px; padding: 7px 10px; font-size: 13.5px; background: transparent; border: 1px solid var(--line); color: var(--muted); box-shadow: none; }
+  .vote-btn:hover { border-color: var(--accent); color: var(--text); filter: none; }
+  .vote-btn.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: #fff; }
+  .vote-btn:disabled { opacity: .7; }
+  .vote-status { font-size: 12.5px; text-align: center; color: var(--muted); font-weight: 600; min-height: 15px; }
+  .vote-status.done { color: var(--good); }
 
   /* botão liberar (voto) */
   .rel-btn { width: 100%; background: transparent; border: 1px solid var(--line); color: var(--muted); box-shadow: none; font-size: 13px; padding: 9px; font-weight: 700; }
@@ -138,8 +154,8 @@
     <button id="joinBtn" disabled>Carregando…</button>
     <div id="loginErr" class="login-err"></div>
     <p class="hint">
-      Você vê quem <b>todos os outros</b> são — menos você mesmo 🙈.<br />
-      Só dá pra revelar quem você é quando <b>todos os outros</b> liberarem 🔓.
+      Sugira quem cada amigo vai ser 💡 e votem na melhor 🗳️ — a mais votada é escolhida.<br />
+      Você vê o de todo mundo, menos o seu 🙈. Só revela quando <b>todos</b> te liberarem 🔓.
     </p>
   </div>
 </section>
@@ -153,7 +169,7 @@
     <button id="leaveBtn" class="ghost">Sair</button>
   </header>
   <div class="board-wrap"><div id="board" class="board"></div></div>
-  <footer>Todos na mesma sala • edição ao vivo • feito pro rolê 💜</footer>
+  <footer>Sugira • vote • a mais votada vence • feito pro rolê 💜</footer>
 </section>
 
 <div class="toast-wrap"><div id="toast" class="toast" style="display:none"></div></div>
@@ -163,9 +179,7 @@
   const SUPABASE_URL = "https://xwlrwubhuarcbrxnihvb.supabase.co";
   const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3bHJ3dWJodWFyY2JyeG5paHZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTY3MTcsImV4cCI6MjExMjU5MjcxN30.66-btcIXOT77OkrLRMySos7CUkUzsPh_zFsibzWUIFM";
   const CHANNEL = "quem-sou-eu-sala-unica";
-  const T_PLAYERS = "qse_players";
   const T_REL = "qse_releases";
-  const MAX_LEN = 300;
 
   let createClient;
   try {
@@ -178,15 +192,21 @@
   }
 
   /* =================== STATE =================== */
+  const T_SUG = "qse_suggestions";
+  const T_VOTE = "qse_votes";
+  const SUG_MAX = 120;
   const $ = (id) => document.getElementById(id);
-  const model = new Map();      // nick -> whoami
   const online = new Set();     // nicks online (presence)
   const cards = new Map();      // nick -> entry
   const releases = new Map();   // target -> Set(voter)
+  const sugs = new Map();       // target -> Map(author -> { text, at })
+  const votes = new Map();      // target -> Map(voter -> author)
   let sb, channel, myNick = "", joined = false, revealed = false;
 
   const norm = (s) => (s || "").trim();
   const relSet = (t) => { let s = releases.get(t); if (!s) { s = new Set(); releases.set(t, s); } return s; };
+  const sugMap = (t) => { let m = sugs.get(t); if (!m) { m = new Map(); sugs.set(t, m); } return m; };
+  const voteMap = (t) => { let m = votes.get(t); if (!m) { m = new Map(); votes.set(t, m); } return m; };
 
   function colorFor(nick) { let h = 0; for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) % 360; return `hsl(${h}, 70%, 62%)`; }
   const initialOf = (nick) => (nick.trim()[0] || "?").toUpperCase();
@@ -194,25 +214,29 @@
   let toastTimer;
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 2600); }
 
-  function keyedThrottle(fn, ms) {
-    const last = new Map(), timers = new Map(), pending = new Map();
-    return (key, ...args) => {
-      pending.set(key, args);
-      const now = Date.now(), lt = last.get(key) || 0, remaining = ms - (now - lt);
-      if (remaining <= 0) { last.set(key, now); fn(key, ...pending.get(key)); }
-      else if (!timers.get(key)) { timers.set(key, setTimeout(() => { last.set(key, Date.now()); timers.delete(key); fn(key, ...pending.get(key)); }, remaining)); }
-    };
+  /* =================== VOTAÇÃO =================== */
+  // Quem vota num alvo: todo mundo online menos o próprio alvo.
+  const votersFor = (target) => [...online].filter((n) => n !== target);
+
+  // Placar: só conta votos de quem está online e em sugestões que ainda existem.
+  // Empate: ganha a sugestão mais antiga.
+  function tally(target) {
+    const sm = sugMap(target), vm = voteMap(target);
+    const voters = votersFor(target);
+    const count = new Map([...sm.keys()].map((a) => [a, 0]));
+    let voted = 0;
+    for (const v of voters) { const a = vm.get(v); if (a && count.has(a)) { count.set(a, count.get(a) + 1); voted++; } }
+    const ranked = [...sm.entries()]
+      .map(([author, s]) => ({ author, text: s.text, at: s.at, n: count.get(author) }))
+      .sort((x, y) => y.n - x.n || x.at - y.at);
+    const lead = ranked.length && ranked[0].n > 0 ? ranked[0] : null;
+    const done = voters.length > 0 && ranked.length > 0 && voted >= voters.length;
+    return { ranked, lead, done, voted, total: voters.length };
   }
-  function keyedDebounce(fn, ms) {
-    const timers = new Map();
-    return (key, ...args) => { clearTimeout(timers.get(key)); timers.set(key, setTimeout(() => { timers.delete(key); fn(key, ...args); }, ms)); };
-  }
-  const bcEdit = keyedThrottle((nick, whoami) => { channel?.send({ type: "broadcast", event: "edit", payload: { nick, whoami, by: myNick } }); }, 60);
-  const saveEdit = keyedDebounce(async (nick, whoami) => { await sb.from(T_PLAYERS).upsert({ nick, whoami, updated_at: new Date().toISOString() }, { onConflict: "nick" }); }, 450);
 
   /* =================== RENDER =================== */
   function setStatus(kind, text) { $("statusDot").className = "dot" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : ""); $("statusText").textContent = text; }
-  function updateCount() { const n = online.size; $("countPill").textContent = n + " jogando"; }
+  function updateCount() { $("countPill").textContent = online.size + " jogando"; }
 
   function applyRevealView() {
     const c = cards.get(myNick); if (!c || !c.mask) return;
@@ -222,9 +246,17 @@
   }
   function paintReveal() {
     const c = cards.get(myNick); if (!c || !c.reveal) return;
-    const v = norm(model.get(myNick));
-    if (v) c.reveal.textContent = v;
-    else c.reveal.innerHTML = '<span class="empty">Ninguém escreveu nada sobre você ainda…</span>';
+    const t = tally(myNick);
+    c.reveal.replaceChildren();
+    if (t.lead) {
+      const main = document.createElement("div"); main.textContent = t.lead.text;
+      c.reveal.append(main);
+      if (!t.done) { const sub = document.createElement("div"); sub.className = "empty"; sub.style.fontSize = "13px"; sub.textContent = "(votação ainda aberta — pode mudar)"; c.reveal.append(sub); }
+    } else {
+      const e = document.createElement("span"); e.className = "empty";
+      e.textContent = t.ranked.length ? "Ninguém votou ainda…" : "Ninguém sugeriu nada pra você ainda…";
+      c.reveal.append(e);
+    }
   }
 
   function ensureCard(nick) {
@@ -242,31 +274,83 @@
     const entry = { el, isMe };
     if (isMe) {
       const mask = document.createElement("div"); mask.className = "mask";
-      mask.innerHTML = '<div class="big">🙈</div><div>Os outros escrevem quem você é.<br>Só revela quando <b>todos</b> te liberarem!</div>';
+      mask.innerHTML = '<div class="big">🙈</div><div>Os outros sugerem e votam em quem você é.<br>Só revela quando <b>todos</b> te liberarem!</div>';
       const reveal = document.createElement("div"); reveal.className = "reveal-box"; reveal.style.display = "none";
+      const vstatus = document.createElement("div"); vstatus.className = "vote-status";
       const lock = document.createElement("div"); lock.className = "lock-label";
       const btn = document.createElement("button"); btn.className = "btn-reveal"; btn.textContent = "👀 Revelar quem sou eu"; btn.disabled = true;
       btn.onclick = () => { if (!revealed && btn.disabled) return; revealed = !revealed; applyRevealView(); recomputeReleases(); };
-      el.append(mask, reveal, lock, btn);
-      Object.assign(entry, { mask, reveal, lock, revealBtn: btn });
+      el.append(mask, reveal, vstatus, lock, btn);
+      Object.assign(entry, { mask, reveal, vstatus, lock, revealBtn: btn });
     } else {
-      const ta = document.createElement("textarea");
-      ta.maxLength = MAX_LEN; ta.placeholder = `Escreva quem ${nick} é…`; ta.value = model.get(nick) || "";
-      ta.addEventListener("input", () => {
-        let v = ta.value; if (v.length > MAX_LEN) { v = v.slice(0, MAX_LEN); ta.value = v; }
-        model.set(nick, v); bcEdit(nick, v); saveEdit(nick, v);
-      });
-      const note = document.createElement("div"); note.className = "edited-note";
+      const form = document.createElement("form"); form.className = "sug-form";
+      const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = SUG_MAX; inp.autocomplete = "off";
+      inp.placeholder = `Quem ${nick} vai ser?`;
+      const send = document.createElement("button"); send.type = "submit"; send.textContent = "Sugerir";
+      form.append(inp, send);
+      form.addEventListener("submit", (e) => { e.preventDefault(); const v = norm(inp.value); if (!v) return; inp.value = ""; submitSug(nick, v); });
+      const list = document.createElement("div"); list.className = "sug-list";
+      const vstatus = document.createElement("div"); vstatus.className = "vote-status";
       const relBtn = document.createElement("button"); relBtn.className = "rel-btn";
       relBtn.onclick = () => toggleRelease(nick);
       const relCount = document.createElement("div"); relCount.className = "rel-count";
-      el.append(ta, note, relBtn, relCount);
-      Object.assign(entry, { textarea: ta, note, relBtn, relCount });
+      el.append(form, list, vstatus, relBtn, relCount);
+      Object.assign(entry, { input: inp, sendBtn: send, list, vstatus, relBtn, relCount });
     }
     cards.set(nick, entry);
     if (isMe) $("board").prepend(el); else $("board").append(el);
     return entry;
   }
+
+  // Desenha sugestões + votos de um card
+  function paintVotes(target) {
+    const c = cards.get(target); if (!c) return;
+    const t = tally(target);
+    if (c.isMe) {
+      // no meu card: só o progresso, sem spoiler
+      c.vstatus.className = "vote-status" + (t.done ? " done" : "");
+      c.vstatus.textContent = !t.ranked.length ? "💡 Ainda sem sugestões pra você"
+        : t.done ? `✅ Votação encerrada (${t.ranked.length} sugest${t.ranked.length > 1 ? "ões" : "ão"})`
+        : `🗳️ ${t.ranked.length} sugest${t.ranked.length > 1 ? "ões" : "ão"} • ${t.voted}/${t.total} votaram`;
+      if (revealed) paintReveal();
+      return;
+    }
+    const myVote = voteMap(target).get(myNick);
+    const mine = sugMap(target).has(myNick);
+    c.sendBtn.textContent = mine ? "Trocar" : "Sugerir";
+    c.list.replaceChildren();
+    if (!t.ranked.length) {
+      const e = document.createElement("div"); e.className = "sug-empty"; e.textContent = "Nenhuma sugestão ainda — manda a primeira!";
+      c.list.append(e);
+    }
+    for (const s of t.ranked) {
+      const row = document.createElement("div");
+      const isLead = t.lead && t.lead.author === s.author;
+      row.className = "sug" + (isLead ? (t.done ? " win" : " lead") : "");
+      const body = document.createElement("div"); body.className = "s-body";
+      const tx = document.createElement("div"); tx.className = "s-text"; tx.textContent = (isLead ? (t.done ? "✅ " : "🏆 ") : "") + s.text;
+      const by = document.createElement("div"); by.className = "s-by"; by.textContent = s.author === myNick ? "sua sugestão" : "por " + s.author;
+      body.append(tx, by);
+      row.append(body);
+      if (s.author === myNick) {
+        const del = document.createElement("button"); del.className = "s-del"; del.title = "Apagar sua sugestão"; del.textContent = "✕";
+        del.onclick = () => removeSug(target);
+        row.append(del);
+      }
+      const vb = document.createElement("button");
+      vb.className = "vote-btn" + (myVote === s.author ? " on" : "");
+      vb.textContent = (myVote === s.author ? "✓ " : "👍 ") + s.n;
+      vb.title = myVote === s.author ? "Tirar meu voto" : "Votar nessa";
+      vb.onclick = () => castVote(target, myVote === s.author ? null : s.author);
+      row.append(vb);
+      c.list.append(row);
+    }
+    c.vstatus.className = "vote-status" + (t.done ? " done" : "");
+    c.vstatus.textContent = !t.ranked.length ? ""
+      : t.done ? `✅ Escolhida: ${t.lead.text}`
+      : `🗳️ ${t.voted}/${t.total} votaram` + (myVote ? "" : " — falta seu voto!");
+  }
+  function paintAllVotes() { for (const nick of cards.keys()) paintVotes(nick); }
 
   function renderBoard() {
     for (const [nick, c] of cards) if (!online.has(nick)) { c.el.remove(); cards.delete(nick); }
@@ -279,17 +363,17 @@
     } else if (es) es.remove();
     updateCount();
     recomputeReleases();
+    paintAllVotes();
   }
 
   // recalcula estado de liberação em todos os cards
   function recomputeReleases() {
-    // meu card: destrava reveal só quando todos os outros liberarem
     const me = cards.get(myNick);
     if (me && me.revealBtn) {
       const required = [...online].filter((n) => n !== myNick);
       const relMe = relSet(myNick);
       const got = required.filter((n) => relMe.has(n));
-      const ready = got.length >= required.length; // required vazio => 0>=0 => true
+      const ready = got.length >= required.length;
       if (revealed) {
         me.revealBtn.disabled = false; me.revealBtn.textContent = "🙈 Esconder de novo";
         me.lock.textContent = ""; me.lock.className = "lock-label";
@@ -304,7 +388,6 @@
         me.lock.className = "lock-label";
       }
     }
-    // cards dos outros: meu voto + contagem
     for (const nick of online) {
       if (nick === myNick) continue;
       const c = cards.get(nick); if (!c || !c.relBtn) continue;
@@ -318,6 +401,55 @@
     }
   }
 
+  /* =================== AÇÕES =================== */
+  // aplica mudança de sugestão (local, broadcast ou banco). text vazio = apagada.
+  function applySug(target, author, text, at) {
+    const sm = sugMap(target), prev = sm.get(author);
+    if (!text) { if (!prev) return; sm.delete(author); }
+    else {
+      if (prev && prev.text === text) return;
+      sm.set(author, { text, at: at || Date.now() });
+    }
+    // sugestão mudou/sumiu: votos nela não valem mais
+    const vm = voteMap(target);
+    for (const [v, a] of vm) if (a === author) vm.delete(v);
+    paintVotes(target);
+  }
+  function applyVote(target, voter, author) {
+    const vm = voteMap(target);
+    if ((vm.get(voter) || null) === (author || null)) return;
+    if (author) vm.set(voter, author); else vm.delete(voter);
+    paintVotes(target);
+  }
+
+  async function submitSug(target, text) {
+    text = text.slice(0, SUG_MAX);
+    if (sugMap(target).get(myNick)?.text === text) return;
+    const at = Date.now();
+    applySug(target, myNick, text, at);
+    channel?.send({ type: "broadcast", event: "sug", payload: { target, author: myNick, text, at } });
+    try {
+      await sb.from(T_VOTE).delete().eq("target", target).eq("author", myNick);
+      await sb.from(T_SUG).upsert({ target, author: myNick, text, created_at: new Date(at).toISOString() }, { onConflict: "target,author" });
+    } catch (e) { console.error(e); }
+  }
+  async function removeSug(target) {
+    applySug(target, myNick, "", 0);
+    channel?.send({ type: "broadcast", event: "sug", payload: { target, author: myNick, text: "" } });
+    try {
+      await sb.from(T_VOTE).delete().eq("target", target).eq("author", myNick);
+      await sb.from(T_SUG).delete().eq("target", target).eq("author", myNick);
+    } catch (e) { console.error(e); }
+  }
+  async function castVote(target, author) {
+    applyVote(target, myNick, author);
+    channel?.send({ type: "broadcast", event: "vote", payload: { target, voter: myNick, author } });
+    try {
+      if (author) await sb.from(T_VOTE).upsert({ target, voter: myNick, author }, { onConflict: "target,voter" });
+      else await sb.from(T_VOTE).delete().eq("target", target).eq("voter", myNick);
+    } catch (e) { console.error(e); }
+  }
+
   async function toggleRelease(target) {
     const s = relSet(target);
     const now = s.has(myNick);
@@ -328,14 +460,6 @@
       if (!now) await sb.from(T_REL).upsert({ target, voter: myNick }, { onConflict: "target,voter", ignoreDuplicates: true });
       else await sb.from(T_REL).delete().eq("target", target).eq("voter", myNick);
     } catch (e) { console.error(e); }
-  }
-
-  function applyRemote(nick, whoami, by) {
-    model.set(nick, whoami);
-    if (nick === myNick) { if (revealed) paintReveal(); return; }
-    const c = cards.get(nick); if (!c || !c.textarea) return;
-    if (document.activeElement !== c.textarea) c.textarea.value = whoami || "";
-    if (by && c.note) { c.note.textContent = "✏️ editado por " + by; c.note.classList.add("show"); clearTimeout(c._noteT); c._noteT = setTimeout(() => c.note.classList.remove("show"), 1400); }
   }
 
   /* =================== REALTIME =================== */
@@ -357,7 +481,8 @@
       renderBoard();
     });
 
-    channel.on("broadcast", { event: "edit" }, ({ payload }) => { if (payload?.nick) applyRemote(payload.nick, payload.whoami, payload.by); });
+    channel.on("broadcast", { event: "sug" }, ({ payload: p }) => { if (p?.target && p.author) applySug(p.target, p.author, p.text, p.at); });
+    channel.on("broadcast", { event: "vote" }, ({ payload: p }) => { if (p?.target && p.voter) applyVote(p.target, p.voter, p.author); });
     channel.on("broadcast", { event: "release" }, ({ payload }) => {
       if (!payload?.target) return;
       const s = relSet(payload.target);
@@ -366,9 +491,13 @@
     });
     channel.on("broadcast", { event: "clear" }, ({ payload }) => { doClear(); toast((payload?.by || "Alguém") + " começou uma nova rodada 🧹"); });
 
-    channel.on("postgres_changes", { event: "*", schema: "public", table: T_PLAYERS }, (p) => {
-      if (p.eventType === "DELETE") { if (p.old?.nick) model.delete(p.old.nick); return; }
-      if (p.new?.nick) applyRemote(p.new.nick, p.new.whoami, null);
+    channel.on("postgres_changes", { event: "*", schema: "public", table: T_SUG }, (p) => {
+      if (p.eventType === "DELETE") { const o = p.old; if (o?.target) applySug(o.target, o.author, "", 0); }
+      else { const r = p.new; if (r?.target) applySug(r.target, r.author, r.text, Date.parse(r.created_at)); }
+    });
+    channel.on("postgres_changes", { event: "*", schema: "public", table: T_VOTE }, (p) => {
+      if (p.eventType === "DELETE") { const o = p.old; if (o?.target && voteMap(o.target).get(o.voter) === o.author) applyVote(o.target, o.voter, null); }
+      else { const r = p.new; if (r?.target) applyVote(r.target, r.voter, r.author); }
     });
     channel.on("postgres_changes", { event: "*", schema: "public", table: T_REL }, (p) => {
       if (p.eventType === "DELETE") { const o = p.old; if (o?.target) relSet(o.target).delete(o.voter); }
@@ -385,10 +514,13 @@
   }
 
   async function afterJoin() {
-    await sb.from(T_PLAYERS).upsert({ nick: myNick }, { onConflict: "nick", ignoreDuplicates: true });
-    const { data } = await sb.from(T_PLAYERS).select("nick, whoami");
-    if (data) for (const r of data) model.set(r.nick, r.whoami || "");
-    const { data: rel } = await sb.from(T_REL).select("target, voter");
+    const [{ data: s }, { data: v }, { data: rel }] = await Promise.all([
+      sb.from(T_SUG).select("target, author, text, created_at"),
+      sb.from(T_VOTE).select("target, voter, author"),
+      sb.from(T_REL).select("target, voter"),
+    ]);
+    if (s) for (const r of s) sugMap(r.target).set(r.author, { text: r.text, at: Date.parse(r.created_at) });
+    if (v) for (const r of v) voteMap(r.target).set(r.voter, r.author);
     if (rel) for (const r of rel) relSet(r.target).add(r.voter);
     $("login").style.display = "none";
     $("game").classList.add("on");
@@ -403,12 +535,12 @@
   }
 
   function doClear() {
-    for (const [nick] of model) model.set(nick, "");
-    releases.clear();
+    sugs.clear(); votes.clear(); releases.clear();
     revealed = false;
-    for (const [, c] of cards) { if (c.textarea && document.activeElement !== c.textarea) c.textarea.value = ""; }
+    for (const [, c] of cards) if (c.input && document.activeElement !== c.input) c.input.value = "";
     applyRevealView();
     recomputeReleases();
+    paintAllVotes();
   }
 
   /* =================== UI EVENTS =================== */
@@ -424,11 +556,12 @@
   try { const n = localStorage.getItem("qse_nick"); if (n) $("nick").value = n; } catch {}
 
   $("clearBtn").addEventListener("click", async () => {
-    if (!confirm("Começar uma nova rodada? Isso apaga o que todos escreveram e as liberações (mantém os jogadores).")) return;
+    if (!confirm("Começar uma nova rodada? Isso apaga todas as sugestões, votos e liberações (mantém os jogadores).")) return;
     doClear();
     channel?.send({ type: "broadcast", event: "clear", payload: { by: myNick } });
     try {
-      await sb.from(T_PLAYERS).update({ whoami: "", updated_at: new Date().toISOString() }).not("nick", "is", null);
+      await sb.from(T_VOTE).delete().not("target", "is", null);
+      await sb.from(T_SUG).delete().not("target", "is", null);
       await sb.from(T_REL).delete().not("target", "is", null);
     } catch (e) { console.error(e); }
     toast("Nova rodada! 🧹");
