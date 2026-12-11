@@ -137,10 +137,116 @@
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px; opacity: .8; }
   .empty-state { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1/-1; }
   .empty-state .big { font-size: 40px; margin-bottom: 10px; }
-  .toast-wrap { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; pointer-events: none; z-index: 30; padding: 0 16px; }
-  .toast { background: #232858; border: 1px solid var(--line); color: var(--text); padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; max-width: 90vw; }
+  .toast-wrap { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; pointer-events: none; z-index: 30; padding: 0 16px; }
+  .toast { background: #232858; border: 1px solid var(--line); color: var(--text); padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; max-width: 90vw; animation: toastIn .5s cubic-bezier(.2,1.4,.4,1) backwards; }
+  .toast.out { animation: toastOut .35s ease forwards; }
   @media (max-width: 520px) { .brand .b-title { display: none; } .board-wrap { padding: 14px; } }
+
+  /* =================== ANIMAÇÕES =================== */
+  #login, #game { position: relative; z-index: 1; }
+
+  /* fundo: bolhas de cor + emojis flutuando */
+  #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  #bg .blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .28; animation: drift 22s ease-in-out infinite alternate; }
+  #bg .blob.b1 { background: #5b3fd6; left: -12vmax; top: -14vmax; }
+  #bg .blob.b2 { background: #b04bd6; right: -14vmax; top: 20vh; animation-duration: 28s; animation-delay: -8s; }
+  #bg .blob.b3 { background: #2f6bd6; left: 20vw; bottom: -20vmax; animation-duration: 34s; animation-delay: -15s; }
+  #bg .fl { position: absolute; bottom: -10vh; opacity: .13; animation: floatUp linear infinite; will-change: transform; }
+  @keyframes drift { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(6vw,4vh) scale(1.15); } 100% { transform: translate(-4vw,8vh) scale(.92); } }
+  @keyframes floatUp { 0% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(4vw, -30vh) rotate(25deg); } 50% { transform: translate(-3vw, -60vh) rotate(-15deg); } 75% { transform: translate(3vw, -90vh) rotate(20deg); } 100% { transform: translate(0, -125vh) rotate(0deg); } }
+
+  /* login */
+  .login-card { animation: rise .8s cubic-bezier(.2,1.3,.35,1) backwards; }
+  .logo { display: inline-block; animation: wobble 3.2s ease-in-out infinite; }
+  h1, .brand .b-title { background-size: 220% auto; animation: shimmer 4s linear infinite; }
+  .brand .b-title { background-image: linear-gradient(90deg, #a9b4ff, #d6a4ff, #ffd6f5, #a9b4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { background-image: linear-gradient(90deg, #a9b4ff, #d6a4ff, #ffd6f5, #a9b4ff); }
+  .field, #joinBtn, .hint { animation: rise .7s cubic-bezier(.2,1.2,.35,1) backwards; }
+  .field { animation-delay: .12s; } #joinBtn { animation-delay: .22s; } .hint { animation-delay: .32s; }
+  #joinBtn, .sug-form button { position: relative; overflow: hidden; }
+  #joinBtn::after, .sug-form button::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: shine 3.5s ease-in-out infinite; }
+  .login-err:not(:empty) { animation: shake .45s ease; }
+  #nick.shake, .sug-form input.shake { animation: shake .45s ease; border-color: var(--danger); }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+  @keyframes wobble { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-6px); } }
+  @keyframes shimmer { to { background-position: 220% center; } }
+  @keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+  /* header */
+  .brand .b-emoji { display: inline-block; transition: transform .6s cubic-bezier(.2,1.5,.4,1); }
+  .brand:hover .b-emoji { transform: rotate(360deg) scale(1.2); }
+  .dot.ok { animation: pulseDot 2s ease-out infinite; }
+  .pill.bump, .vote-status.bump { animation: bump .45s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(70,224,168,.7); } 70% { box-shadow: 0 0 0 9px rgba(70,224,168,0); } 100% { box-shadow: 0 0 0 0 rgba(70,224,168,0); } }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  /* cards */
+  .card { animation: cardIn .55s cubic-bezier(.2,1.3,.35,1) backwards; transition: transform .25s ease, box-shadow .25s ease, border-color .25s; }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(0,0,0,.38); }
+  .card.me { animation: cardIn .55s cubic-bezier(.2,1.3,.35,1) backwards, glowMe 3s ease-in-out infinite; }
+  .card.leaving { animation: cardOut .4s ease forwards; pointer-events: none; }
+  .card.shake { animation: shake .5s ease; }
+  .avatar { animation: bob 2.8s ease-in-out infinite; }
+  .card:hover .avatar { animation: spinPop .6s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(30px) scale(.9) rotate(-2deg); } }
+  @keyframes cardOut { to { opacity: 0; transform: scale(.7) rotate(4deg) translateY(20px); } }
+  @keyframes glowMe { 0%,100% { box-shadow: 0 0 0 1px rgba(176,107,255,.35), 0 10px 26px rgba(176,107,255,.18); } 50% { box-shadow: 0 0 0 2px rgba(176,107,255,.6), 0 10px 40px rgba(176,107,255,.42); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes spinPop { from { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } to { transform: rotate(360deg) scale(1); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+  /* sugestões e votos */
+  .sug.sug-new { animation: sugIn .55s cubic-bezier(.2,1.4,.35,1) backwards; }
+  .sug.lead { animation: leadGlow 2s ease-in-out infinite; }
+  .sug.win { animation: winPop .7s cubic-bezier(.2,1.6,.4,1), winGlow 2.4s ease-in-out .7s infinite; }
+  .sug .crown { display: inline-block; margin-right: 4px; }
+  .sug.lead .crown, .sug.win .crown { animation: swing 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .vote-btn { transition: transform .15s, background .2s, border-color .2s, color .2s; }
+  .vote-btn:active { transform: scale(.88); }
+  .vote-btn.bump { animation: bump .45s cubic-bezier(.2,1.8,.4,1); }
+  .sug-form button.whoosh { animation: whoosh .5s ease; }
+  .sug-form input:focus { animation: none; }
+  @keyframes sugIn { from { opacity: 0; transform: translateX(-26px) scale(.9); } }
+  @keyframes leadGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,207,92,0); } 50% { box-shadow: 0 0 16px 1px rgba(255,207,92,.35); } }
+  @keyframes winPop { 0% { transform: scale(.9); } 50% { transform: scale(1.07); } 100% { transform: scale(1); } }
+  @keyframes winGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(70,224,168,0); } 50% { box-shadow: 0 0 20px 2px rgba(70,224,168,.4); } }
+  @keyframes swing { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg) scale(1.15); } }
+  @keyframes whoosh { 0% { transform: scale(1); } 30% { transform: scale(.9) rotate(-3deg); } 60% { transform: scale(1.12) rotate(2deg); } 100% { transform: scale(1); } }
+
+  /* meu card: máscara, contagem e revelação */
+  .mask .big { display: inline-block; transition: transform .2s; }
+  .mask .big.peek { animation: peek .9s ease; }
+  .mask .big.count { animation: countPop .6s cubic-bezier(.2,1.6,.4,1); font-size: 46px; font-weight: 900; color: var(--warn); }
+  .mask.drum { animation: drum .12s linear infinite; border-color: var(--warn); }
+  .reveal-box.flipIn { animation: flipIn .8s cubic-bezier(.2,1.3,.35,1); }
+  .reveal-box > div:first-child { animation: none; }
+  .reveal-box.flipIn > div:first-child { animation: textGlow 1.6s ease .5s; }
+  .btn-reveal.ready { animation: heartbeat 1.3s ease-in-out infinite; border-color: var(--good); }
+  .rel-btn.on { animation: unlock .5s cubic-bezier(.2,1.6,.4,1); }
+  .lock-label.ready { animation: bump .5s ease; }
+  @keyframes peek { 0%,100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-15deg) scale(1.2); } 50% { transform: rotate(12deg) scale(1.25); } 75% { transform: rotate(-6deg) scale(1.1); } }
+  @keyframes countPop { from { transform: scale(2.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes drum { 0% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); } 50% { transform: translate(2px,-1px); } 75% { transform: translate(-1px,-2px); } 100% { transform: translate(1px,2px); } }
+  @keyframes flipIn { 0% { transform: perspective(700px) rotateY(90deg) scale(.8); opacity: 0; } 60% { transform: perspective(700px) rotateY(-12deg) scale(1.05); opacity: 1; } 100% { transform: perspective(700px) rotateY(0) scale(1); } }
+  @keyframes textGlow { 0%,100% { text-shadow: none; } 50% { text-shadow: 0 0 18px rgba(70,224,168,.9); } }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(70,224,168,.5); } 15% { transform: scale(1.04); } 30% { transform: scale(1); } 45% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(70,224,168,0); } }
+  @keyframes unlock { 0% { transform: scale(1); } 40% { transform: scale(1.06) rotate(-1deg); } 100% { transform: scale(1); } }
+
+  /* toasts, vassoura, partículas */
+  @keyframes toastIn { from { opacity: 0; transform: translateY(30px) scale(.8); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(14px) scale(.9); } }
+  .broom { position: fixed; top: 40vh; left: -140px; font-size: 96px; z-index: 46; pointer-events: none; animation: sweep 1.1s cubic-bezier(.5,0,.5,1) forwards; }
+  @keyframes sweep { 0% { transform: translateX(0) rotate(-30deg); } 25% { transform: translateX(30vw) rotate(20deg); } 50% { transform: translateX(60vw) rotate(-25deg); } 75% { transform: translateX(90vw) rotate(20deg); } 100% { transform: translateX(calc(100vw + 280px)) rotate(-10deg); } }
+  .particle { position: fixed; z-index: 45; pointer-events: none; font-size: 20px; line-height: 1; will-change: transform, opacity; }
+  #confetti { position: fixed; inset: 0; z-index: 44; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    #bg .fl { display: none; }
+  }
 </style>
+
+<div id="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
 <section id="login">
   <div class="login-card">
@@ -172,7 +278,7 @@
   <footer>Sugira • vote • a mais votada vence • feito pro rolê 💜</footer>
 </section>
 
-<div class="toast-wrap"><div id="toast" class="toast" style="display:none"></div></div>
+<div id="toasts" class="toast-wrap"></div>
 
 <script type="module">
   /* =================== CONFIG =================== */
@@ -201,7 +307,10 @@
   const releases = new Map();   // target -> Set(voter)
   const sugs = new Map();       // target -> Map(author -> { text, at })
   const votes = new Map();      // target -> Map(voter -> author)
-  let sb, channel, myNick = "", joined = false, revealed = false;
+  const doneState = new Map();  // target -> votação encerrada? (pra disparar festa só na transição)
+  let sb, channel, myNick = "", joined = false, revealed = false, revealing = false;
+  let live = false;             // só anima eventos depois da carga inicial
+  let clearing = false, prevReady = null;
 
   const norm = (s) => (s || "").trim();
   const relSet = (t) => { let s = releases.get(t); if (!s) { s = new Set(); releases.set(t, s); } return s; };
@@ -211,8 +320,114 @@
   function colorFor(nick) { let h = 0; for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) % 360; return `hsl(${h}, 70%, 62%)`; }
   const initialOf = (nick) => (nick.trim()[0] || "?").toUpperCase();
 
-  let toastTimer;
-  function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 2600); }
+  /* =================== EFEITOS =================== */
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  // reinicia uma animação CSS de classe
+  function retrigger(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    el.addEventListener("animationend", function h(e) { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener("animationend", h); });
+  }
+
+  // toasts empilhados
+  function toast(msg) {
+    const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+    const wrap = $("toasts"); wrap.prepend(t);
+    while (wrap.children.length > 3) wrap.lastChild.remove();
+    setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 360); }, 2800);
+  }
+
+  // emojis flutuando no fundo
+  (function floaters() {
+    if (REDUCE) return;
+    const EM = ["❓", "🕵️", "🎭", "💡", "🤔", "⭐", "🔍", "🗳️", "🙈", "👑", "🎉", "✨"];
+    const bg = $("bg");
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span"); s.className = "fl"; s.textContent = EM[i % EM.length];
+      s.style.left = rand(0, 96) + "vw"; s.style.fontSize = rand(22, 54) + "px";
+      s.style.animationDuration = rand(18, 36) + "s"; s.style.animationDelay = -rand(0, 36) + "s";
+      bg.append(s);
+    }
+  })();
+
+  // explosão de emojis saindo de um ponto/elemento
+  function burst(target, emojis, n = 8, spread = 80) {
+    if (REDUCE || !target) return;
+    let x, y;
+    if (target.getBoundingClientRect) { const r = target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    else ({ x, y } = target);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "particle"; p.textContent = pick(emojis);
+      p.style.left = x - 10 + "px"; p.style.top = y - 10 + "px"; p.style.fontSize = rand(14, 26) + "px";
+      document.body.append(p);
+      const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05), d = rand(spread * 0.5, spread);
+      const dx = Math.cos(ang) * d, dy = Math.sin(ang) * d;
+      p.animate([
+        { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${dx * 0.7}px, ${dy * 0.8}px) scale(1.2) rotate(${rand(-60, 60)}deg)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy + 30}px) scale(.8) rotate(${rand(-120, 120)}deg)`, opacity: 0 },
+      ], { duration: rand(650, 1000), easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => p.remove();
+    }
+  }
+
+  // chuva de emojis na tela toda
+  function emojiRain(emojis, n = 28) {
+    if (REDUCE) return;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "particle"; p.textContent = pick(emojis);
+      p.style.left = rand(0, 98) + "vw"; p.style.top = "-50px"; p.style.fontSize = rand(20, 40) + "px";
+      document.body.append(p);
+      p.animate([
+        { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${rand(-60, 60)}px, ${innerHeight + 100}px) rotate(${rand(-400, 400)}deg)`, opacity: 0.9 },
+      ], { duration: rand(1600, 2800), delay: rand(0, 900), easing: "cubic-bezier(.4,0,.8,1)", fill: "backwards" }).onfinish = () => p.remove();
+    }
+  }
+
+  // confete em canvas
+  const confetti = (() => {
+    const cv = document.createElement("canvas"); cv.id = "confetti"; document.body.append(cv);
+    const ctx = cv.getContext("2d");
+    const COLORS = ["#7c8bff", "#b06bff", "#46e0a8", "#ffcf5c", "#ff6b8b", "#6be1ff", "#ffffff"];
+    let parts = [], raf = 0;
+    function size() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    addEventListener("resize", size); size();
+    function tick() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      parts = parts.filter((p) => p.life < p.max && p.y < innerHeight + 40);
+      for (const p of parts) {
+        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.32; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, (p.max - p.life) / 30));
+        ctx.fillStyle = p.c;
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2.4, 0, 7); ctx.fill(); }
+        else { ctx.scale(1, Math.cos(p.life / 6)); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
+        ctx.restore();
+      }
+      raf = parts.length ? requestAnimationFrame(tick) : 0;
+    }
+    return function (x, y, n = 90, power = 1) {
+      if (REDUCE) return;
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2), v = rand(3, 12) * power;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(4, 9) * power, rot: rand(0, 6), vr: rand(-0.3, 0.3),
+          s: rand(6, 12), c: pick(COLORS), round: Math.random() < 0.3, life: 0, max: rand(90, 160) });
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+  })();
+  function confettiAt(el, n, power) { if (!el) return; const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, n, power); }
+
+  // vassoura da nova rodada
+  function sweep() {
+    if (REDUCE) return;
+    const b = document.createElement("div"); b.className = "broom"; b.textContent = "🧹";
+    document.body.append(b); setTimeout(() => b.remove(), 1200);
+    let i = 0; for (const [, c] of cards) setTimeout(() => retrigger(c.el, "shake"), 120 + i++ * 90);
+  }
 
   /* =================== VOTAÇÃO =================== */
   // Quem vota num alvo: todo mundo online menos o próprio alvo.
@@ -236,7 +451,14 @@
 
   /* =================== RENDER =================== */
   function setStatus(kind, text) { $("statusDot").className = "dot" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : ""); $("statusText").textContent = text; }
-  function updateCount() { $("countPill").textContent = online.size + " jogando"; }
+  function updateCount() {
+    const txt = online.size + " jogando";
+    if ($("countPill").textContent !== txt) { $("countPill").textContent = txt; retrigger($("countPill"), "bump"); }
+  }
+  function setStatusText(el, cls, txt) {
+    el.className = cls;
+    if (el.textContent !== txt) { el.textContent = txt; if (live && txt) retrigger(el, "bump"); }
+  }
 
   function applyRevealView() {
     const c = cards.get(myNick); if (!c || !c.mask) return;
@@ -259,13 +481,40 @@
     }
   }
 
+  // revelação dramática: tambores, 3-2-1, card vira, confete
+  function startReveal() {
+    const c = cards.get(myNick); if (!c || revealing) return;
+    if (REDUCE) { revealed = true; applyRevealView(); recomputeReleases(); return; }
+    revealing = true;
+    const btn = c.revealBtn; btn.disabled = true; btn.classList.remove("ready"); btn.textContent = "🥁 Rufem os tambores…";
+    c.maskText.style.opacity = ".25";
+    c.mask.classList.add("drum");
+    let n = 3;
+    const step = () => {
+      if (n > 0) { c.maskBig.textContent = String(n); retrigger(c.maskBig, "count"); n--; setTimeout(step, 700); return; }
+      c.mask.classList.remove("drum"); c.maskBig.classList.remove("count");
+      c.maskBig.textContent = "🙈"; c.maskText.style.opacity = "";
+      revealing = false; revealed = true;
+      applyRevealView(); retrigger(c.reveal, "flipIn");
+      setTimeout(() => {
+        confettiAt(c.reveal, 160, 1.3);
+        burst(c.reveal, ["🎉", "✨", "🥳", "⭐"], 14, 140);
+        emojiRain(["🎉", "🥳", "✨", "🎭", "⭐", "🕵️"], 30);
+      }, 350);
+      recomputeReleases();
+    };
+    step();
+  }
+
   function ensureCard(nick) {
     if (cards.has(nick)) return cards.get(nick);
     const isMe = nick === myNick;
     const el = document.createElement("div");
     el.className = "card" + (isMe ? " me" : "");
+    if (!live) el.style.animationDelay = cards.size * 90 + "ms";
     const who = document.createElement("div"); who.className = "who";
     const av = document.createElement("div"); av.className = "avatar"; av.style.background = colorFor(nick); av.textContent = initialOf(nick);
+    av.style.animationDelay = -rand(0, 3) + "s";
     const nm = document.createElement("div"); nm.className = "nick"; nm.textContent = nick;
     who.append(av, nm);
     if (isMe) { const tag = document.createElement("span"); tag.className = "tag-you"; tag.textContent = "VOCÊ"; who.append(tag); }
@@ -274,88 +523,168 @@
     const entry = { el, isMe };
     if (isMe) {
       const mask = document.createElement("div"); mask.className = "mask";
-      mask.innerHTML = '<div class="big">🙈</div><div>Os outros sugerem e votam em quem você é.<br>Só revela quando <b>todos</b> te liberarem!</div>';
+      const maskBig = document.createElement("div"); maskBig.className = "big"; maskBig.textContent = "🙈";
+      const maskText = document.createElement("div"); maskText.innerHTML = "Os outros sugerem e votam em quem você é.<br>Só revela quando <b>todos</b> te liberarem!";
+      mask.append(maskBig, maskText);
+      mask.onclick = () => retrigger(maskBig, "peek");
       const reveal = document.createElement("div"); reveal.className = "reveal-box"; reveal.style.display = "none";
       const vstatus = document.createElement("div"); vstatus.className = "vote-status";
       const lock = document.createElement("div"); lock.className = "lock-label";
       const btn = document.createElement("button"); btn.className = "btn-reveal"; btn.textContent = "👀 Revelar quem sou eu"; btn.disabled = true;
-      btn.onclick = () => { if (!revealed && btn.disabled) return; revealed = !revealed; applyRevealView(); recomputeReleases(); };
+      btn.onclick = () => {
+        if (revealing) return;
+        if (revealed) { revealed = false; applyRevealView(); recomputeReleases(); retrigger(maskBig, "peek"); return; }
+        if (!btn.disabled) startReveal();
+      };
       el.append(mask, reveal, vstatus, lock, btn);
-      Object.assign(entry, { mask, reveal, vstatus, lock, revealBtn: btn });
+      Object.assign(entry, { mask, maskBig, maskText, reveal, vstatus, lock, revealBtn: btn });
     } else {
       const form = document.createElement("form"); form.className = "sug-form";
       const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = SUG_MAX; inp.autocomplete = "off";
       inp.placeholder = `Quem ${nick} vai ser?`;
       const send = document.createElement("button"); send.type = "submit"; send.textContent = "Sugerir";
       form.append(inp, send);
-      form.addEventListener("submit", (e) => { e.preventDefault(); const v = norm(inp.value); if (!v) return; inp.value = ""; submitSug(nick, v); });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault(); const v = norm(inp.value);
+        if (!v) { retrigger(inp, "shake"); return; }
+        inp.value = ""; retrigger(send, "whoosh"); burst(send, ["💡", "✨", "💭"], 7, 60);
+        submitSug(nick, v);
+      });
       const list = document.createElement("div"); list.className = "sug-list";
       const vstatus = document.createElement("div"); vstatus.className = "vote-status";
       const relBtn = document.createElement("button"); relBtn.className = "rel-btn";
       relBtn.onclick = () => toggleRelease(nick);
       const relCount = document.createElement("div"); relCount.className = "rel-count";
       el.append(form, list, vstatus, relBtn, relCount);
-      Object.assign(entry, { input: inp, sendBtn: send, list, vstatus, relBtn, relCount });
+      Object.assign(entry, { input: inp, sendBtn: send, list, vstatus, relBtn, relCount, rows: new Map() });
     }
     cards.set(nick, entry);
     if (isMe) $("board").prepend(el); else $("board").append(el);
     return entry;
   }
 
+  // cria a linha de uma sugestão (reaproveitada entre renders, pra animar só o que muda)
+  function makeRow(target, author) {
+    const row = document.createElement("div"); row.className = "sug";
+    const body = document.createElement("div"); body.className = "s-body";
+    const tx = document.createElement("div"); tx.className = "s-text";
+    const crown = document.createElement("span"); crown.className = "crown";
+    const txt = document.createElement("span");
+    tx.append(crown, txt);
+    const by = document.createElement("div"); by.className = "s-by";
+    by.textContent = author === myNick ? "sua sugestão" : "por " + author;
+    body.append(tx, by);
+    row.append(body);
+    if (author === myNick) {
+      const del = document.createElement("button"); del.className = "s-del"; del.title = "Apagar sua sugestão"; del.textContent = "✕";
+      del.onclick = () => removeSug(target);
+      row.append(del);
+    }
+    const vb = document.createElement("button"); vb.className = "vote-btn";
+    vb.onclick = () => {
+      const mine = voteMap(target).get(myNick) === author;
+      if (!mine) burst(vb, ["👍", "💜", "⭐", "🔥"], 9, 70);
+      castVote(target, mine ? null : author);
+    };
+    row.append(vb);
+    return { row, crown, txt, vb, n: null, text: null, state: "" };
+  }
+
   // Desenha sugestões + votos de um card
   function paintVotes(target) {
     const c = cards.get(target); if (!c) return;
     const t = tally(target);
+    const prevDone = doneState.get(target); doneState.set(target, t.done);
+    const justDone = live && !clearing && t.done && prevDone === false;
+    const plural = (n) => `${n} sugest${n > 1 ? "ões" : "ão"}`;
+
     if (c.isMe) {
       // no meu card: só o progresso, sem spoiler
-      c.vstatus.className = "vote-status" + (t.done ? " done" : "");
-      c.vstatus.textContent = !t.ranked.length ? "💡 Ainda sem sugestões pra você"
-        : t.done ? `✅ Votação encerrada (${t.ranked.length} sugest${t.ranked.length > 1 ? "ões" : "ão"})`
-        : `🗳️ ${t.ranked.length} sugest${t.ranked.length > 1 ? "ões" : "ão"} • ${t.voted}/${t.total} votaram`;
+      setStatusText(c.vstatus, "vote-status" + (t.done ? " done" : ""),
+        !t.ranked.length ? "💡 Ainda sem sugestões pra você"
+        : t.done ? `✅ Votação encerrada (${plural(t.ranked.length)})`
+        : `🗳️ ${plural(t.ranked.length)} • ${t.voted}/${t.total} votaram`);
+      if (live && !clearing && t.ranked.length > (c._nSug || 0)) retrigger(c.maskBig, "peek");
+      c._nSug = t.ranked.length;
+      if (justDone) { confettiAt(c.el, 70); toast("🗳️ Escolheram quem você é! Agora pede pra te liberarem 😏"); }
       if (revealed) paintReveal();
       return;
     }
+
     const myVote = voteMap(target).get(myNick);
-    const mine = sugMap(target).has(myNick);
-    c.sendBtn.textContent = mine ? "Trocar" : "Sugerir";
-    c.list.replaceChildren();
+    c.sendBtn.textContent = sugMap(target).has(myNick) ? "Trocar" : "Sugerir";
+
+    // FLIP: guarda posição antes de reordenar
+    const first = new Map();
+    for (const [a, r] of c.rows) first.set(a, r.row.getBoundingClientRect().top);
+
+    // remove sugestões que sumiram
+    for (const [a, r] of c.rows) if (!sugMap(target).has(a)) {
+      if (live && !clearing) burst(r.row, ["💨", "💨", "✨"], 5, 40);
+      r.row.remove(); c.rows.delete(a);
+    }
+
+    let emptyEl = c.list.querySelector(".sug-empty");
     if (!t.ranked.length) {
-      const e = document.createElement("div"); e.className = "sug-empty"; e.textContent = "Nenhuma sugestão ainda — manda a primeira!";
-      c.list.append(e);
-    }
+      if (!emptyEl) { emptyEl = document.createElement("div"); emptyEl.className = "sug-empty"; emptyEl.textContent = "Nenhuma sugestão ainda — manda a primeira!"; c.list.append(emptyEl); }
+    } else if (emptyEl) emptyEl.remove();
+
     for (const s of t.ranked) {
-      const row = document.createElement("div");
-      const isLead = t.lead && t.lead.author === s.author;
-      row.className = "sug" + (isLead ? (t.done ? " win" : " lead") : "");
-      const body = document.createElement("div"); body.className = "s-body";
-      const tx = document.createElement("div"); tx.className = "s-text"; tx.textContent = (isLead ? (t.done ? "✅ " : "🏆 ") : "") + s.text;
-      const by = document.createElement("div"); by.className = "s-by"; by.textContent = s.author === myNick ? "sua sugestão" : "por " + s.author;
-      body.append(tx, by);
-      row.append(body);
-      if (s.author === myNick) {
-        const del = document.createElement("button"); del.className = "s-del"; del.title = "Apagar sua sugestão"; del.textContent = "✕";
-        del.onclick = () => removeSug(target);
-        row.append(del);
+      let r = c.rows.get(s.author), isNew = false;
+      if (!r) { r = makeRow(target, s.author); c.rows.set(s.author, r); isNew = true; }
+      const isLead = !!t.lead && t.lead.author === s.author;
+      const state = isLead ? (t.done ? "win" : "lead") : "";
+      if (r.text !== s.text) { r.txt.textContent = s.text; if (!isNew && live) retrigger(r.row, "sug-new"); r.text = s.text; }
+      if (r.state !== state) {
+        r.row.classList.remove("lead", "win"); if (state) r.row.classList.add(state);
+        r.crown.textContent = state === "win" ? "✅" : state === "lead" ? "🏆" : "";
+        r.state = state;
       }
-      const vb = document.createElement("button");
-      vb.className = "vote-btn" + (myVote === s.author ? " on" : "");
-      vb.textContent = (myVote === s.author ? "✓ " : "👍 ") + s.n;
-      vb.title = myVote === s.author ? "Tirar meu voto" : "Votar nessa";
-      vb.onclick = () => castVote(target, myVote === s.author ? null : s.author);
-      row.append(vb);
-      c.list.append(row);
+      const mine = myVote === s.author;
+      r.vb.classList.toggle("on", mine);
+      r.vb.title = mine ? "Tirar meu voto" : "Votar nessa";
+      r.vb.textContent = (mine ? "✓ " : "👍 ") + s.n;
+      if (r.n !== null && r.n !== s.n && live) {
+        retrigger(r.vb, "bump");
+        if (s.n > r.n) burst(r.vb, ["👍"], 3, 45);
+      }
+      r.n = s.n;
+      c.list.append(r.row); // append na ordem do ranking = reordena
+      if (isNew && live) retrigger(r.row, "sug-new");
     }
-    c.vstatus.className = "vote-status" + (t.done ? " done" : "");
-    c.vstatus.textContent = !t.ranked.length ? ""
+
+    // FLIP: anima da posição antiga pra nova
+    if (!REDUCE) for (const [a, r] of c.rows) {
+      const f = first.get(a); if (f == null) continue;
+      const dy = f - r.row.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) r.row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,1.2,.35,1)" });
+    }
+
+    setStatusText(c.vstatus, "vote-status" + (t.done ? " done" : ""),
+      !t.ranked.length ? ""
       : t.done ? `✅ Escolhida: ${t.lead.text}`
-      : `🗳️ ${t.voted}/${t.total} votaram` + (myVote ? "" : " — falta seu voto!");
+      : `🗳️ ${t.voted}/${t.total} votaram` + (myVote ? "" : " — falta seu voto!"));
+
+    if (justDone) {
+      const w = c.rows.get(t.lead.author);
+      confettiAt(w ? w.row : c.el, 110);
+      toast(`🎉 ${target} vai ser: ${t.lead.text}`);
+    }
   }
   function paintAllVotes() { for (const nick of cards.keys()) paintVotes(nick); }
 
   function renderBoard() {
-    for (const [nick, c] of cards) if (!online.has(nick)) { c.el.remove(); cards.delete(nick); }
+    for (const [nick, c] of cards) if (!online.has(nick)) {
+      cards.delete(nick); doneState.delete(nick);
+      c.el.classList.add("leaving"); setTimeout(() => c.el.remove(), 420);
+      if (live) toast(`🚪 ${nick} saiu da sala`);
+    }
     online.add(myNick);
-    for (const nick of online) ensureCard(nick);
+    for (const nick of online) {
+      const isNew = !cards.has(nick);
+      const c = ensureCard(nick);
+      if (isNew && live && nick !== myNick) { toast(`👋 ${nick} entrou na sala!`); setTimeout(() => burst(c.el, ["👋", "🎉", "✨"], 10, 90), 200); }
+    }
     const others = [...online].filter((n) => n !== myNick);
     let es = $("emptyState");
     if (others.length === 0) {
@@ -369,11 +698,17 @@
   // recalcula estado de liberação em todos os cards
   function recomputeReleases() {
     const me = cards.get(myNick);
-    if (me && me.revealBtn) {
+    if (me && me.revealBtn && !revealing) {
       const required = [...online].filter((n) => n !== myNick);
       const relMe = relSet(myNick);
       const got = required.filter((n) => relMe.has(n));
       const ready = got.length >= required.length;
+      if (live && ready && prevReady === false && required.length && !revealed) {
+        toast("🔓 Todo mundo te liberou! Pode revelar 👀");
+        burst(me.revealBtn, ["🔓", "✨", "👀"], 10, 80);
+      }
+      prevReady = ready;
+      me.revealBtn.classList.toggle("ready", ready && !revealed);
       if (revealed) {
         me.revealBtn.disabled = false; me.revealBtn.textContent = "🙈 Esconder de novo";
         me.lock.textContent = ""; me.lock.className = "lock-label";
@@ -454,6 +789,7 @@
     const s = relSet(target);
     const now = s.has(myNick);
     if (now) s.delete(myNick); else s.add(myNick);
+    if (!now) burst(cards.get(target)?.relBtn, ["🔓", "✨", "🗝️"], 8, 70);
     recomputeReleases();
     channel?.send({ type: "broadcast", event: "release", payload: { target, voter: myNick, on: !now } });
     try {
@@ -525,30 +861,36 @@
     $("login").style.display = "none";
     $("game").classList.add("on");
     renderBoard();
+    setTimeout(() => { live = true; toast(`🎮 Bem-vindo(a), ${myNick}!`); }, 900);
   }
 
   function failJoin(msg) {
     joined = false;
     try { sb.removeChannel(channel); } catch {}
-    $("loginErr").textContent = msg;
+    $("loginErr").textContent = "";
+    requestAnimationFrame(() => ($("loginErr").textContent = msg));
     $("joinBtn").disabled = false; $("joinBtn").textContent = "Jogar 🎮";
   }
 
   function doClear() {
-    sugs.clear(); votes.clear(); releases.clear();
-    revealed = false;
-    for (const [, c] of cards) if (c.input && document.activeElement !== c.input) c.input.value = "";
+    clearing = true;
+    sugs.clear(); votes.clear(); releases.clear(); doneState.clear();
+    revealed = false; prevReady = null;
+    for (const [, c] of cards) { if (c.input && document.activeElement !== c.input) c.input.value = ""; c._nSug = 0; }
     applyRevealView();
     recomputeReleases();
     paintAllVotes();
+    clearing = false;
+    sweep();
   }
 
   /* =================== UI EVENTS =================== */
   $("joinBtn").addEventListener("click", () => {
     const nick = norm($("nick").value);
     $("loginErr").textContent = "";
-    if (nick.length < 2) { $("loginErr").textContent = "Digite um apelido (mín. 2 letras)."; return; }
+    if (nick.length < 2) { requestAnimationFrame(() => ($("loginErr").textContent = "Digite um apelido (mín. 2 letras).")); retrigger($("nick"), "shake"); return; }
     $("joinBtn").disabled = true; $("joinBtn").textContent = "Entrando…";
+    burst($("joinBtn"), ["🎮", "✨", "🕵️"], 8, 70);
     try { localStorage.setItem("qse_nick", nick); } catch {}
     join(nick).catch((e) => { console.error(e); failJoin("Erro ao conectar. Tente de novo."); });
   });
