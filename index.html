@@ -1,0 +1,443 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Quem Sou Eu?</title>
+
+<style>
+  :root {
+    --bg: #0e1020;
+    --card: #1c2046;
+    --card2: #232858;
+    --line: #33397a;
+    --text: #eef0ff;
+    --muted: #a2a7d6;
+    --accent: #7c8bff;
+    --accent2: #b06bff;
+    --good: #46e0a8;
+    --warn: #ffcf5c;
+    --danger: #ff6b8b;
+    --radius: 18px;
+    --shadow: 0 12px 40px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #2a1f5e 0%, transparent 55%),
+      radial-gradient(1000px 500px at 110% 10%, #3a1f4e 0%, transparent 50%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  button {
+    font: inherit; cursor: pointer; border: none; border-radius: 12px;
+    padding: 12px 18px; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    font-weight: 700; letter-spacing: .2px;
+    transition: transform .06s ease, filter .2s ease, opacity .2s;
+    box-shadow: 0 8px 22px rgba(124,139,255,.28);
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(1px) scale(.99); }
+  button.ghost { background: transparent; border: 1px solid var(--line); box-shadow: none; color: var(--muted); font-weight: 600; }
+  button.ghost:hover { color: var(--text); border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: not-allowed; filter: none; transform: none; }
+
+  #login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .login-card {
+    width: min(440px, 100%);
+    background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 34px 28px; text-align: center;
+  }
+  .logo { font-size: 54px; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 6px 14px rgba(176,107,255,.5)); }
+  h1 { margin: 6px 0 4px; font-size: 30px; background: linear-gradient(90deg, #a9b4ff, #d6a4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .subtitle { color: var(--muted); margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; }
+  .field { text-align: left; margin-bottom: 16px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 0 0 7px 2px; text-transform: uppercase; letter-spacing: .6px; }
+  input[type="text"] { width: 100%; font: inherit; font-size: 17px; padding: 14px 16px; color: var(--text); background: #0e1130; border: 1px solid var(--line); border-radius: 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,139,255,.22); }
+  #login button { width: 100%; padding: 15px; font-size: 17px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 16px; line-height: 1.5; }
+  .login-err { color: var(--danger); font-size: 13.5px; min-height: 18px; margin-top: 10px; font-weight: 600; }
+
+  #game { display: none; min-height: 100dvh; flex-direction: column; }
+  #game.on { display: flex; }
+  header.bar {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px clamp(14px, 3vw, 28px); background: rgba(14,16,32,.82);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .brand .b-emoji { font-size: 26px; }
+  .brand .b-title { font-weight: 800; font-size: 18px; }
+  .status { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .dot.ok { background: var(--good); box-shadow: 0 0 10px var(--good); }
+  .dot.bad { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+  .pill { font-size: 12.5px; color: var(--text); background: #0e1130; border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+
+  .board-wrap { padding: clamp(16px, 3vw, 30px); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; max-width: 1200px; margin: 0 auto; }
+
+  .card {
+    position: relative; background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.28); display: flex; flex-direction: column; gap: 10px; animation: pop .25s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; } }
+  .card .who { display: flex; align-items: center; gap: 9px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #10122b; flex: none; }
+  .nick { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag-you { font-size: 11px; font-weight: 800; color: #10122b; background: var(--warn); padding: 2px 8px; border-radius: 999px; }
+
+  textarea { width: 100%; min-height: 92px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.5; color: var(--text); background: #0e1130; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  textarea:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(176,107,255,.2); }
+  textarea::placeholder { color: #6b70a8; }
+
+  .edited-note { font-size: 12px; color: var(--accent); min-height: 15px; font-weight: 600; opacity: 0; transition: opacity .2s; }
+  .edited-note.show { opacity: 1; }
+
+  /* botão liberar (voto) */
+  .rel-btn { width: 100%; background: transparent; border: 1px solid var(--line); color: var(--muted); box-shadow: none; font-size: 13px; padding: 9px; font-weight: 700; }
+  .rel-btn:hover { border-color: var(--good); color: var(--good); filter: none; }
+  .rel-btn.on { background: rgba(70,224,168,.14); border-color: var(--good); color: var(--good); }
+  .rel-count { font-size: 11.5px; color: var(--muted); text-align: center; min-height: 14px; }
+
+  .card.me { border-color: var(--accent2); box-shadow: 0 0 0 1px rgba(176,107,255,.35), 0 10px 26px rgba(176,107,255,.18); }
+  .mask { min-height: 92px; border-radius: 12px; border: 1px dashed var(--line); display: grid; place-items: center; text-align: center; gap: 6px; padding: 12px; background: repeating-linear-gradient(45deg, #12153300, #12153300 10px, #ffffff08 10px, #ffffff08 20px); color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .mask .big { font-size: 30px; }
+  .reveal-box { min-height: 92px; border-radius: 12px; border: 1px solid var(--good); display: grid; place-items: center; text-align: center; padding: 14px; background: rgba(70,224,168,.08); color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .reveal-box .empty { color: var(--muted); font-weight: 500; font-style: italic; }
+  .btn-reveal { width: 100%; background: transparent; border: 1px solid var(--good); color: var(--good); box-shadow: none; font-size: 14px; padding: 10px; font-weight: 800; }
+  .btn-reveal:hover:not(:disabled) { background: rgba(70,224,168,.12); filter: none; }
+  .btn-reveal:disabled { border-color: var(--line); color: var(--muted); }
+  .lock-label { font-size: 12px; text-align: center; min-height: 15px; color: var(--warn); font-weight: 600; }
+  .lock-label.ready { color: var(--good); }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px; opacity: .8; }
+  .empty-state { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1/-1; }
+  .empty-state .big { font-size: 40px; margin-bottom: 10px; }
+  .toast-wrap { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; pointer-events: none; z-index: 30; padding: 0 16px; }
+  .toast { background: #232858; border: 1px solid var(--line); color: var(--text); padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; max-width: 90vw; }
+  @media (max-width: 520px) { .brand .b-title { display: none; } .board-wrap { padding: 14px; } }
+</style>
+
+<section id="login">
+  <div class="login-card">
+    <div class="logo">🕵️</div>
+    <h1>Quem Sou Eu?</h1>
+    <p class="subtitle">Escolha um apelido e entre na sala. Todo mundo joga junto, sem lobby.</p>
+    <div class="field">
+      <label for="nick">Seu apelido</label>
+      <input id="nick" type="text" maxlength="24" autocomplete="off" placeholder="Ex.: Gabriel" />
+    </div>
+    <button id="joinBtn" disabled>Carregando…</button>
+    <div id="loginErr" class="login-err"></div>
+    <p class="hint">
+      Você vê quem <b>todos os outros</b> são — menos você mesmo 🙈.<br />
+      Só dá pra revelar quem você é quando <b>todos os outros</b> liberarem 🔓.
+    </p>
+  </div>
+</section>
+
+<section id="game">
+  <header class="bar">
+    <div class="brand"><span class="b-emoji">🕵️</span><span class="b-title">Quem Sou Eu?</span></div>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">conectando…</span></div>
+    <span id="countPill" class="pill">0 jogando</span>
+    <button id="clearBtn" class="ghost">🧹 Nova rodada</button>
+    <button id="leaveBtn" class="ghost">Sair</button>
+  </header>
+  <div class="board-wrap"><div id="board" class="board"></div></div>
+  <footer>Todos na mesma sala • edição ao vivo • feito pro rolê 💜</footer>
+</section>
+
+<div class="toast-wrap"><div id="toast" class="toast" style="display:none"></div></div>
+
+<script type="module">
+  /* =================== CONFIG =================== */
+  const SUPABASE_URL = "https://xwlrwubhuarcbrxnihvb.supabase.co";
+  const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3bHJ3dWJodWFyY2JyeG5paHZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTY3MTcsImV4cCI6MjExMjU5MjcxN30.66-btcIXOT77OkrLRMySos7CUkUzsPh_zFsibzWUIFM";
+  const CHANNEL = "quem-sou-eu-sala-unica";
+  const T_PLAYERS = "qse_players";
+  const T_REL = "qse_releases";
+  const MAX_LEN = 300;
+
+  let createClient;
+  try {
+    try { ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")); }
+    catch (e) { ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2")); }
+  } catch (e) {
+    const le = document.getElementById("loginErr");
+    if (le) le.textContent = "Não consegui carregar. Cheque a internet e recarregue a página.";
+    throw e;
+  }
+
+  /* =================== STATE =================== */
+  const $ = (id) => document.getElementById(id);
+  const model = new Map();      // nick -> whoami
+  const online = new Set();     // nicks online (presence)
+  const cards = new Map();      // nick -> entry
+  const releases = new Map();   // target -> Set(voter)
+  let sb, channel, myNick = "", joined = false, revealed = false;
+
+  const norm = (s) => (s || "").trim();
+  const relSet = (t) => { let s = releases.get(t); if (!s) { s = new Set(); releases.set(t, s); } return s; };
+
+  function colorFor(nick) { let h = 0; for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) % 360; return `hsl(${h}, 70%, 62%)`; }
+  const initialOf = (nick) => (nick.trim()[0] || "?").toUpperCase();
+
+  let toastTimer;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 2600); }
+
+  function keyedThrottle(fn, ms) {
+    const last = new Map(), timers = new Map(), pending = new Map();
+    return (key, ...args) => {
+      pending.set(key, args);
+      const now = Date.now(), lt = last.get(key) || 0, remaining = ms - (now - lt);
+      if (remaining <= 0) { last.set(key, now); fn(key, ...pending.get(key)); }
+      else if (!timers.get(key)) { timers.set(key, setTimeout(() => { last.set(key, Date.now()); timers.delete(key); fn(key, ...pending.get(key)); }, remaining)); }
+    };
+  }
+  function keyedDebounce(fn, ms) {
+    const timers = new Map();
+    return (key, ...args) => { clearTimeout(timers.get(key)); timers.set(key, setTimeout(() => { timers.delete(key); fn(key, ...args); }, ms)); };
+  }
+  const bcEdit = keyedThrottle((nick, whoami) => { channel?.send({ type: "broadcast", event: "edit", payload: { nick, whoami, by: myNick } }); }, 60);
+  const saveEdit = keyedDebounce(async (nick, whoami) => { await sb.from(T_PLAYERS).upsert({ nick, whoami, updated_at: new Date().toISOString() }, { onConflict: "nick" }); }, 450);
+
+  /* =================== RENDER =================== */
+  function setStatus(kind, text) { $("statusDot").className = "dot" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : ""); $("statusText").textContent = text; }
+  function updateCount() { const n = online.size; $("countPill").textContent = n + " jogando"; }
+
+  function applyRevealView() {
+    const c = cards.get(myNick); if (!c || !c.mask) return;
+    c.mask.style.display = revealed ? "none" : "grid";
+    c.reveal.style.display = revealed ? "grid" : "none";
+    if (revealed) paintReveal();
+  }
+  function paintReveal() {
+    const c = cards.get(myNick); if (!c || !c.reveal) return;
+    const v = norm(model.get(myNick));
+    if (v) c.reveal.textContent = v;
+    else c.reveal.innerHTML = '<span class="empty">Ninguém escreveu nada sobre você ainda…</span>';
+  }
+
+  function ensureCard(nick) {
+    if (cards.has(nick)) return cards.get(nick);
+    const isMe = nick === myNick;
+    const el = document.createElement("div");
+    el.className = "card" + (isMe ? " me" : "");
+    const who = document.createElement("div"); who.className = "who";
+    const av = document.createElement("div"); av.className = "avatar"; av.style.background = colorFor(nick); av.textContent = initialOf(nick);
+    const nm = document.createElement("div"); nm.className = "nick"; nm.textContent = nick;
+    who.append(av, nm);
+    if (isMe) { const tag = document.createElement("span"); tag.className = "tag-you"; tag.textContent = "VOCÊ"; who.append(tag); }
+    el.append(who);
+
+    const entry = { el, isMe };
+    if (isMe) {
+      const mask = document.createElement("div"); mask.className = "mask";
+      mask.innerHTML = '<div class="big">🙈</div><div>Os outros escrevem quem você é.<br>Só revela quando <b>todos</b> te liberarem!</div>';
+      const reveal = document.createElement("div"); reveal.className = "reveal-box"; reveal.style.display = "none";
+      const lock = document.createElement("div"); lock.className = "lock-label";
+      const btn = document.createElement("button"); btn.className = "btn-reveal"; btn.textContent = "👀 Revelar quem sou eu"; btn.disabled = true;
+      btn.onclick = () => { if (!revealed && btn.disabled) return; revealed = !revealed; applyRevealView(); recomputeReleases(); };
+      el.append(mask, reveal, lock, btn);
+      Object.assign(entry, { mask, reveal, lock, revealBtn: btn });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.maxLength = MAX_LEN; ta.placeholder = `Escreva quem ${nick} é…`; ta.value = model.get(nick) || "";
+      ta.addEventListener("input", () => {
+        let v = ta.value; if (v.length > MAX_LEN) { v = v.slice(0, MAX_LEN); ta.value = v; }
+        model.set(nick, v); bcEdit(nick, v); saveEdit(nick, v);
+      });
+      const note = document.createElement("div"); note.className = "edited-note";
+      const relBtn = document.createElement("button"); relBtn.className = "rel-btn";
+      relBtn.onclick = () => toggleRelease(nick);
+      const relCount = document.createElement("div"); relCount.className = "rel-count";
+      el.append(ta, note, relBtn, relCount);
+      Object.assign(entry, { textarea: ta, note, relBtn, relCount });
+    }
+    cards.set(nick, entry);
+    if (isMe) $("board").prepend(el); else $("board").append(el);
+    return entry;
+  }
+
+  function renderBoard() {
+    for (const [nick, c] of cards) if (!online.has(nick)) { c.el.remove(); cards.delete(nick); }
+    online.add(myNick);
+    for (const nick of online) ensureCard(nick);
+    const others = [...online].filter((n) => n !== myNick);
+    let es = $("emptyState");
+    if (others.length === 0) {
+      if (!es) { es = document.createElement("div"); es.id = "emptyState"; es.className = "empty-state"; es.innerHTML = '<div class="big">👋</div>Você é o único na sala.<br>Manda o link pros amigos entrarem!'; $("board").append(es); }
+    } else if (es) es.remove();
+    updateCount();
+    recomputeReleases();
+  }
+
+  // recalcula estado de liberação em todos os cards
+  function recomputeReleases() {
+    // meu card: destrava reveal só quando todos os outros liberarem
+    const me = cards.get(myNick);
+    if (me && me.revealBtn) {
+      const required = [...online].filter((n) => n !== myNick);
+      const relMe = relSet(myNick);
+      const got = required.filter((n) => relMe.has(n));
+      const ready = got.length >= required.length; // required vazio => 0>=0 => true
+      if (revealed) {
+        me.revealBtn.disabled = false; me.revealBtn.textContent = "🙈 Esconder de novo";
+        me.lock.textContent = ""; me.lock.className = "lock-label";
+      } else if (ready) {
+        me.revealBtn.disabled = false; me.revealBtn.textContent = "👀 Revelar quem sou eu";
+        me.lock.textContent = required.length ? "✅ Todos liberaram! Pode revelar." : "";
+        me.lock.className = "lock-label ready";
+      } else {
+        me.revealBtn.disabled = true; me.revealBtn.textContent = "🔒 Revelar (bloqueado)";
+        const pend = required.filter((n) => !relMe.has(n));
+        me.lock.textContent = `🔒 ${got.length}/${required.length} liberaram — falta: ${pend.join(", ")}`;
+        me.lock.className = "lock-label";
+      }
+    }
+    // cards dos outros: meu voto + contagem
+    for (const nick of online) {
+      if (nick === myNick) continue;
+      const c = cards.get(nick); if (!c || !c.relBtn) continue;
+      const s = relSet(nick);
+      const iReleased = s.has(myNick);
+      c.relBtn.classList.toggle("on", iReleased);
+      c.relBtn.textContent = iReleased ? `✅ Você liberou ${nick}` : `🔓 Liberar ${nick} pra se ver`;
+      const required = [...online].filter((n) => n !== nick);
+      const got = required.filter((n) => s.has(n));
+      c.relCount.textContent = required.length ? `${got.length}/${required.length} liberaram` : "";
+    }
+  }
+
+  async function toggleRelease(target) {
+    const s = relSet(target);
+    const now = s.has(myNick);
+    if (now) s.delete(myNick); else s.add(myNick);
+    recomputeReleases();
+    channel?.send({ type: "broadcast", event: "release", payload: { target, voter: myNick, on: !now } });
+    try {
+      if (!now) await sb.from(T_REL).upsert({ target, voter: myNick }, { onConflict: "target,voter", ignoreDuplicates: true });
+      else await sb.from(T_REL).delete().eq("target", target).eq("voter", myNick);
+    } catch (e) { console.error(e); }
+  }
+
+  function applyRemote(nick, whoami, by) {
+    model.set(nick, whoami);
+    if (nick === myNick) { if (revealed) paintReveal(); return; }
+    const c = cards.get(nick); if (!c || !c.textarea) return;
+    if (document.activeElement !== c.textarea) c.textarea.value = whoami || "";
+    if (by && c.note) { c.note.textContent = "✏️ editado por " + by; c.note.classList.add("show"); clearTimeout(c._noteT); c._noteT = setTimeout(() => c.note.classList.remove("show"), 1400); }
+  }
+
+  /* =================== REALTIME =================== */
+  async function join(nick) {
+    myNick = nick;
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON, { realtime: { params: { eventsPerSecond: 20 } } });
+    channel = sb.channel(CHANNEL, { config: { broadcast: { self: false }, presence: { key: nick } } });
+
+    channel.on("presence", { event: "sync" }, async () => {
+      const state = channel.presenceState();
+      if (!joined) {
+        if (state[myNick]) { failJoin(`O apelido "${myNick}" já está em uso. Escolha outro.`); return; }
+        joined = true;
+        await channel.track({ nick: myNick, at: Date.now() });
+        await afterJoin();
+      }
+      online.clear();
+      for (const k of Object.keys(state)) online.add(k);
+      renderBoard();
+    });
+
+    channel.on("broadcast", { event: "edit" }, ({ payload }) => { if (payload?.nick) applyRemote(payload.nick, payload.whoami, payload.by); });
+    channel.on("broadcast", { event: "release" }, ({ payload }) => {
+      if (!payload?.target) return;
+      const s = relSet(payload.target);
+      if (payload.on) s.add(payload.voter); else s.delete(payload.voter);
+      recomputeReleases();
+    });
+    channel.on("broadcast", { event: "clear" }, ({ payload }) => { doClear(); toast((payload?.by || "Alguém") + " começou uma nova rodada 🧹"); });
+
+    channel.on("postgres_changes", { event: "*", schema: "public", table: T_PLAYERS }, (p) => {
+      if (p.eventType === "DELETE") { if (p.old?.nick) model.delete(p.old.nick); return; }
+      if (p.new?.nick) applyRemote(p.new.nick, p.new.whoami, null);
+    });
+    channel.on("postgres_changes", { event: "*", schema: "public", table: T_REL }, (p) => {
+      if (p.eventType === "DELETE") { const o = p.old; if (o?.target) relSet(o.target).delete(o.voter); }
+      else { const r = p.new; if (r?.target) relSet(r.target).add(r.voter); }
+      recomputeReleases();
+    });
+
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") setStatus("ok", "conectado");
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setStatus("bad", "reconectando…");
+      else if (status === "CLOSED") setStatus("bad", "desconectado");
+      else setStatus("", "conectando…");
+    });
+  }
+
+  async function afterJoin() {
+    await sb.from(T_PLAYERS).upsert({ nick: myNick }, { onConflict: "nick", ignoreDuplicates: true });
+    const { data } = await sb.from(T_PLAYERS).select("nick, whoami");
+    if (data) for (const r of data) model.set(r.nick, r.whoami || "");
+    const { data: rel } = await sb.from(T_REL).select("target, voter");
+    if (rel) for (const r of rel) relSet(r.target).add(r.voter);
+    $("login").style.display = "none";
+    $("game").classList.add("on");
+    renderBoard();
+  }
+
+  function failJoin(msg) {
+    joined = false;
+    try { sb.removeChannel(channel); } catch {}
+    $("loginErr").textContent = msg;
+    $("joinBtn").disabled = false; $("joinBtn").textContent = "Jogar 🎮";
+  }
+
+  function doClear() {
+    for (const [nick] of model) model.set(nick, "");
+    releases.clear();
+    revealed = false;
+    for (const [, c] of cards) { if (c.textarea && document.activeElement !== c.textarea) c.textarea.value = ""; }
+    applyRevealView();
+    recomputeReleases();
+  }
+
+  /* =================== UI EVENTS =================== */
+  $("joinBtn").addEventListener("click", () => {
+    const nick = norm($("nick").value);
+    $("loginErr").textContent = "";
+    if (nick.length < 2) { $("loginErr").textContent = "Digite um apelido (mín. 2 letras)."; return; }
+    $("joinBtn").disabled = true; $("joinBtn").textContent = "Entrando…";
+    try { localStorage.setItem("qse_nick", nick); } catch {}
+    join(nick).catch((e) => { console.error(e); failJoin("Erro ao conectar. Tente de novo."); });
+  });
+  $("nick").addEventListener("keydown", (e) => { if (e.key === "Enter") $("joinBtn").click(); });
+  try { const n = localStorage.getItem("qse_nick"); if (n) $("nick").value = n; } catch {}
+
+  $("clearBtn").addEventListener("click", async () => {
+    if (!confirm("Começar uma nova rodada? Isso apaga o que todos escreveram e as liberações (mantém os jogadores).")) return;
+    doClear();
+    channel?.send({ type: "broadcast", event: "clear", payload: { by: myNick } });
+    try {
+      await sb.from(T_PLAYERS).update({ whoami: "", updated_at: new Date().toISOString() }).not("nick", "is", null);
+      await sb.from(T_REL).delete().not("target", "is", null);
+    } catch (e) { console.error(e); }
+    toast("Nova rodada! 🧹");
+  });
+
+  $("leaveBtn").addEventListener("click", () => { try { channel?.untrack(); sb?.removeChannel(channel); } catch {} location.reload(); });
+  window.addEventListener("beforeunload", () => { try { channel?.untrack(); } catch {} });
+
+  // módulo pronto: libera o botão de entrar
+  $("joinBtn").disabled = false;
+  $("joinBtn").textContent = "Jogar 🎮";
+</script>
